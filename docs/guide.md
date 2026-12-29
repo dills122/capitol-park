@@ -34,7 +34,7 @@ Storm intensity controls snow cover. At build time the day and night depth maps 
 
 ## Ordinary Hours
 
-The player embeds ordinary-hours 0.3.0-alpha.7. The first visit requests a persistent seed through openSeed with the dedicated key capitol-park.stott.v1. If IndexedDB is blocked the engine keeps a page-only seed. Daybook overrides last for one visit. Use the same browser and origin for continuity. File storage policies vary, so keep a copy of the seed to reproduce a view elsewhere.
+The player embeds ordinary-hours 1.0.0-rc.1. The first visit requests a persistent seed through openSeed with the dedicated key capitol-park.stott.v1. If IndexedDB is blocked the engine keeps a page-only seed. Daybook overrides last for one visit. Use the same browser and origin for continuity. File storage policies vary, so keep a copy of the seed to reproduce a view elsewhere.
 
 The date in America/Detroit sets the plan. Each createWorld plan covers the actual 23, 24 or 25 hours between two local midnights. It schedules commutes, meals, flocks, weather and recurring dispatches. Each walker or vehicle checks the dispatch at entry, including on a trip begun the previous day. Only five plans are retained. The cast uses absolute elapsed seconds so a change in local offset does not teleport a vehicle. Sunrise and sunset are solar estimates for the park. Seasonal transitions shape the light, foliage colour and likelihood of snowfall. Weather is invented from the seed. No network, location permission or live feed is used.
 
