@@ -100,7 +100,8 @@ async function open(){
   let frame,preview,last=performance.now(),idle,dirty=true,minute='',dayKey='',previousPhase=''
   const dialog=$('daybook')
   const slider=$('time')
-  const head=look($('street'),reduced,toggle)
+  let waking=false
+  const head=look($('street'),reduced,()=>{if(!waking)toggle()})
   const audioStatus=listen(()=>({frame,admits:mode==='tour'?preview.admits:park.admits,
     moving:running&&!dialog.open,turn:head.view.x}))
   const reviewed=params.has('still')||params.has('review')
@@ -253,11 +254,23 @@ async function open(){
   $('tour').onclick=()=>mode==='tour'?visit(time):watch()
   $('pause').onclick=toggle
   slider.oninput=()=>visit(frame.day.start+slider.valueAsNumber*60000,false)
-  $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():$('frame').requestFullscreen()
+  $('fit').onclick=()=>{
+    const fitted=document.querySelector('main').classList.toggle('fit')
+    $('fit').setAttribute('aria-pressed',String(fitted))
+    $('fit').title=fitted?'Fill window (F)':'Show whole painting (F)'
+  }
+  $('full').onclick=async()=>{
+    try{
+      if(document.fullscreenElement)await document.exitFullscreen()
+      else await document.documentElement.requestFullscreen()
+    }catch{reveal()}
+  }
+  document.addEventListener('fullscreenchange',reveal)
   if(!document.fullscreenEnabled)$('full').hidden=true
   addEventListener('keydown',e=>{
     if(dialog.open||e.altKey||e.metaKey||e.ctrlKey||e.repeat)return
     if(e.code==='Space'&&!e.target.matches('button,input')){e.preventDefault();toggle()}
+    if(e.key.toLowerCase()==='f')$('fit').click()
     if(e.key.toLowerCase()==='l')live()
     if(e.key.toLowerCase()==='n')visit(frame.day.noon+11*3600000)
     if(e.key.toLowerCase()==='d')visit(frame.day.noon)
@@ -265,11 +278,21 @@ async function open(){
   function reveal(){
     document.body.classList.remove('idle')
     clearTimeout(idle)
-    idle=setTimeout(()=>document.body.classList.add('idle'),3600)
+    idle=setTimeout(()=>{
+      if(dialog.open||!$('mix').hidden||document.querySelector('button:active,input:active'))return
+      if(document.activeElement?.matches('button:focus-visible,input:focus-visible,select:focus-visible'))return
+      document.body.classList.add('idle')
+    },3400)
   }
+  // A first tap on the unframed picture wakes the controls without stopping time.
+  addEventListener('pointerdown',e=>{
+    if(e.isPrimary)waking=document.body.classList.contains('idle')
+    reveal()
+  },true)
   addEventListener('wheel',reveal,{passive:true})
   addEventListener('pointermove',reveal)
-  addEventListener('pointerdown',reveal)
+  addEventListener('pointerup',reveal)
+  addEventListener('focusin',reveal)
   addEventListener('keydown',reveal)
   function resume(){last=performance.now();dirty=true}
   document.addEventListener('visibilitychange',resume)

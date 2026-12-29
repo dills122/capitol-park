@@ -10,7 +10,9 @@ Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright
 
 ## Leave it running
 
-Open the [live painting](https://dills122.github.io/capitol-park/) in a recent WebGL 2 browser or build **Stott.html** below for a single offline file. **Live** follows the clock in Detroit and catches up when the tab returns to the foreground. Click the picture or press Space to pause and play from that instant. Drag the timeline to visit a minute of the selected day. Press L to return to live time. D visits noon and N visits 11 PM. Use Full view to hide the controls and Escape to return. Reduced motion starts paused.
+Open the [live painting](https://dills122.github.io/capitol-park/) in a recent WebGL 2 browser or build **Stott.html** below for a single offline file. **Live** follows the clock in Detroit and catches up when the tab returns to the foreground. The painting fills the window. Press **F** or use the picture icon to fit the entire composition. The adjacent fullscreen button hides the browser controls on supported devices.
+
+The controls fade after a few seconds. Move the pointer, tap the picture or press Tab to bring them back. With the controls visible, tap the picture to pause or resume. Space works at any time while the painting has focus. Drag the timeline to visit a minute of the selected day. Press L to return to live time. D visits noon and N visits 11 PM. Reduced motion starts paused.
 
 **Daybook** lets you change the date, visit a scheduled moment, try a different seed and override the weather. **Watch a day** travels from local midnight through the evening in 90 seconds, while the street moves at its natural pace. Select **Stay here** to continue at normal speed or **Live** to return to now. The tour condenses the weather and shows one flock in real time. Its traffic illustrates the changing pace of the street. Use the timeline or Daybook to see the exact cast at a particular moment.
 
