@@ -22,11 +22,12 @@ export function look(canvas,reduced,tap){
   const $=id=>document.getElementById(id)
   let target=lens(0,0,1),current=target
   const pointers=new Map()
-  let start,last,drag=false
+  let start,last,drag=false,across=.53,down=.5
   function set(x,y,zoom){
     target=lens(x,y,zoom)
     $('closer').disabled=target.zoom>=1.17
-    $('wider').disabled=$('center').disabled=target.zoom===1
+    $('wider').disabled=target.zoom===1
+    $('center').disabled=target.zoom===1&&across===.53&&down===.5
     $('magnification').textContent=Math.round(target.zoom*100)+'%'
   }
   function zoomBy(delta){
@@ -38,7 +39,14 @@ export function look(canvas,reduced,tap){
     set(x*share,y*share,next)
   }
   function move(dx,dy){set(target.x+dx,target.y+dy,target.zoom)}
-  function reset(){set(0,0,1)}
+  function crop(x,y){
+    across=Math.min(1,Math.max(0,x))
+    down=Math.min(1,Math.max(0,y))
+    canvas.style.setProperty('--across',across*100+'%')
+    canvas.style.setProperty('--down',down*100+'%')
+    $('center').disabled=target.zoom===1&&across===.53&&down===.5
+  }
+  function reset(){crop(.53,.5);set(0,0,1)}
   function step(ms){
     if(target===current)return false
     const d=['x','y','zoom'].map(k=>target[k]-current[k])
@@ -66,7 +74,18 @@ export function look(canvas,reduced,tap){
     drag=true
     const w=Math.min(canvas.clientWidth,canvas.clientHeight*16/9)
     const dx=(last.x-now.x)/w,dy=(now.y-last.y)/(w*9/16)
-    move(dx*7,dy*6)
+    // On tall and panoramic screens, traverse the cropped streets first.
+    // The bounded lens still handles the other axis and pinch magnification.
+    const fill=$('fit').getAttribute('aria-pressed')!=='true'
+    const extraX=canvas.clientHeight*16/9-canvas.clientWidth
+    const extraY=canvas.clientWidth*9/16-canvas.clientHeight
+    if(fill&&extraX>canvas.clientWidth*.18){
+      crop(across+(last.x-now.x)/extraX,down)
+      move(0,dy*6)
+    }else if(fill&&extraY>canvas.clientHeight*.18){
+      crop(across,down+(last.y-now.y)/extraY)
+      move(dx*7,0)
+    }else move(dx*7,dy*6)
     if(pointers.size===2)zoomBy((now.d-last.d)*.002)
     last=now
   }

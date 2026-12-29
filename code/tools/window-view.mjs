@@ -98,7 +98,11 @@ try{
     const fits=await p.evaluate(()=>{
       const box=id=>document.getElementById(id).getBoundingClientRect()
       const frame=box('frame'),mix=box('mix')
-      return mix.y>=frame.y&&mix.right<=frame.right&&box('center').right<=frame.right&&box('adjust').right<box('wider').left
+      const audio=box('adjust'),zoom=box('wider')
+      const separate=audio.right<=zoom.left||audio.bottom<=zoom.top
+      return frame.width===innerWidth&&frame.height===innerHeight&&
+        mix.y>=frame.y&&mix.left>=frame.left&&mix.right<=frame.right&&
+        box('center').right<=frame.right&&separate&&box('stamp').right<=box('cue').left
     })
     assert.ok(fits,'Mixer clipped at '+width)
   }
