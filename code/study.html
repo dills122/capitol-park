@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,">
+<title>Capitol Park · Paint studies</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--paper:#f4e7d1;--amber:#edbe81;--rail:#423c34}
+body{margin:0;background:#121516;color:var(--paper);font:14px/1.35 system-ui,sans-serif;min-height:100svh;display:flex;align-items:center;justify-content:center}
+main{width:min(96%,max(850px,(100svh - 208px)*16/9),1920px);padding:14px 0}
+header,section,nav,aside,footer,#looks,label{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+header,section,aside,footer{justify-content:space-between}
+header{padding-bottom:12px}
+h1{margin:0 12px 0 0;font:normal 29px Georgia,serif;letter-spacing:-.03em}
+small,#place,output{font:11px ui-monospace,monospace;letter-spacing:.08em;color:var(--amber);text-transform:uppercase}
+button,select{color:inherit;font:inherit;cursor:pointer;background:#1d2021;padding:8px 12px;border:1px solid var(--rail);border-radius:5px}
+#looks button{border:1px solid transparent;background:none}
+button:hover,select:hover,#looks button:hover{background:#34322e}
+#looks button[aria-pressed=true]{background:var(--paper);color:#242524}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+figure{aspect-ratio:16/9;position:relative;margin:0;background:#212023;overflow:hidden}
+img,canvas{position:absolute;inset:0;width:100%;height:100%}canvas{cursor:crosshair;touch-action:pan-y}img{pointer-events:none}
+section{padding:13px 0 7px}#looks{gap:2px}
+label{font-size:13px}input{width:108px;accent-color:var(--amber);cursor:pointer}output{width:38px}
+aside{padding:0 0 10px;gap:5px}#note{font:italic 16px/1.5 Georgia,serif;color:#dcc9af}
+#hint,footer,a{font-size:12px;color:#a9aaa3;text-underline-offset:3px}
+footer{border-top:1px solid var(--rail);padding-top:9px}
+[hidden]{display:none!important}
+@media(max-width:1120px){body{font-size:13px}button,select{padding:7px 8px}main{width:97%}}
+@media(max-width:720px){main{width:100%}header,aside,section,footer{margin-inline:12px}nav{gap:4px}#view{max-width:65vw}body{align-items:flex-start}#note{font-size:15px}}
+</style></head>
+<body><main>
+<header><nav><h1>Capitol Park</h1><small>Detroit &nbsp; / &nbsp; Paint studies</small></nav>
+<nav><span id="place"></span><button id="prev" aria-label="Previous view">←</button><select id="view" aria-label="View"></select><button id="next" aria-label="Next view">→</button>
+<select id="version" aria-label="Model"><option value="current">Revised model</option><option value="prior">Earlier model</option></select></nav></header>
+<figure><canvas id="canvas" aria-label="Capitol Park rendering"></canvas><img id="source" hidden alt="Unfiltered view of Capitol Park"></figure>
+<section id="controls"><nav id="looks" aria-label="Paint finishes"></nav>
+<label>Strength <input id="amount" min="0" max="100" value="94" type="range"><output id="strength" for="amount"></output></label></section>
+<aside><span id="note"></span><span id="hint">Hold the picture to see the unfiltered render.</span></aside>
+<footer><span>← → &nbsp; Change view &nbsp; · &nbsp; 1 – 7 &nbsp; Change finish</span><a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></footer>
+</main>
+<script type="application/json" id="plates"></script>
+<script type="module"></script>
+</body></html>

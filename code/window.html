@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Capitol Park · Detroit</title><link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Gallery;src:url("serif.woff2") format("woff2");font-display:swap}
+:root{color-scheme:dark;--gold:#e5b77e;--paper:#f7e9d1;--muted:#b8b5aa;--rule:#ffffff22;--ground:#101416}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--ground);color:var(--paper);font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;display:grid;min-height:100svh;place-items:center}
+main{width:min(100vw,max(770px,(100svh - 149px)*16/9),2250px);max-width:100%}
+header,footer,nav,.row,.tools,.brand,.stamp{display:flex;align-items:center}
+header,footer,.row{justify-content:space-between}
+header,footer{padding:0 18px}
+header{min-height:70px;gap:16px}
+h1,h2,p{margin:0}
+h1,h2,#stamp{font:normal 32px/1 Gallery,Georgia,serif;letter-spacing:-.03em}
+.brand,.tools,nav{gap:13px}
+.brand span,.eyebrow{color:var(--gold);font-size:10px;font-weight:550;letter-spacing:.17em;text-transform:uppercase}
+.brand span{border-left:1px solid #ffffff33;padding:3px 0 3px 15px;margin-left:3px}
+svg{display:block;width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.brand svg{color:var(--gold);width:31px;height:40px;stroke-width:1.18}
+button,input,select{color:inherit;font:inherit;accent-color:var(--gold)}
+button{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;border:0;background:none;padding:0;gap:8px;min-height:38px}
+button,select{transition:color .2s,background-color .2s}
+button:hover,a:hover,button[aria-pressed=true]{color:var(--gold)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+nav{gap:28px;color:#d5d1c6}
+nav svg{color:var(--gold)}
+#live{border-radius:23px;padding:0 14px;min-height:32px;font-size:13px;border:1px solid #ffffff38}
+#live:before{content:"";border:1px solid;border-radius:50%;width:6px;height:6px}
+#live[aria-pressed=true]{border-color:#dfb47a66;background:#dbab6710}
+#live[aria-pressed=true]:before{background:var(--gold);box-shadow:0 0 9px #edbf7999}
+.icon{min-width:37px;border-radius:50%}.icon:hover{background:#ffffff0e}
+#frame{margin:0;position:relative;background:#181f25;aspect-ratio:16/9;isolation:isolate;overflow:hidden}
+canvas{display:block;width:100%;height:100%;object-fit:contain;position:absolute;inset:0;cursor:pointer}
+#load{position:absolute;inset:46% 8% auto;text-align:center;font:22px Gallery,Georgia,serif}
+#frame:fullscreen{background:#080b0d}
+footer{height:79px;gap:24px}
+.stamp{gap:14px;min-width:217px;white-space:nowrap}
+#stamp{font-variant-numeric:tabular-nums;font-size:29px}
+#date,#viewpoint,small,a{color:var(--muted);font-size:12px;text-underline-offset:3px}
+#place{color:var(--gold);font-size:12px}
+#pause{border:1px solid #d1ac796e;border-radius:50%;width:38px;color:var(--gold);flex:none}
+#pause svg{width:16px;fill:currentColor;stroke:none}
+.timeline{flex:1;min-width:0;display:flex;align-items:center;gap:16px}
+.track{flex:1;position:relative;display:flex;--from:27%;--to:80%}
+.track:before{content:"";position:absolute;left:0;right:0;top:calc(50% - 2px);height:4px;background:linear-gradient(90deg,#526280 0%,#735e69 calc(var(--from) - 6%),#c88e6e var(--from),#dfc091 calc(var(--from) + 10%),#dfbf91 calc(var(--to) - 10%),#ce8967 var(--to),#745a6a calc(var(--to) + 6%),#455471 100%);border-radius:5px}
+input[type=range]{margin:0;appearance:none;position:relative;width:100%;height:34px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:13px;height:13px;border-radius:50%;background:var(--paper);box-shadow:0 0 0 3px #16161677}
+input[type=range]::-moz-range-thumb{border:none;width:13px;height:13px;border-radius:50%;background:var(--paper);box-shadow:0 0 0 3px #16161677}
+#cue{font-size:13px;color:var(--gold);white-space:nowrap}
+#cue span{text-align:left;min-width:127px}#cue svg{width:17px}
+#full{color:#d8cbb8}
+.tools{gap:16px}
+dialog{width:min(432px,94vw);max-height:92svh;overflow:auto;border:1px solid #71726c66;border-radius:15px;padding:22px 25px;background:#181e20;color:var(--paper);box-shadow:0 24px 120px #0008}
+dialog::backdrop{background:#06090ab8;backdrop-filter:blur(5px)}
+dialog h2{margin:6px 0 13px;font-size:33px}
+.field{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:10px 0;color:#d9d3c5}
+select,dialog input{min-width:0;border-radius:6px;border:1px solid #ffffff30;background:#101516;padding:7px 9px;color:var(--paper);max-width:65%}
+select{cursor:pointer}dialog input[type=text]{flex:1}
+#moments{margin:16px 0;padding:9px 0;border-block:1px solid var(--rule)}
+#moments button{width:100%;justify-content:space-between;text-align:left;min-height:34px}
+#moments time{color:var(--gold);font-size:12px;font-variant-numeric:tabular-nums}
+#moments button:hover{background:#ffffff05}
+#apply{padding:6px 16px;border-radius:20px;color:#181819;background:var(--paper)}
+#apply:hover{background:var(--gold)}
+details{margin:14px 0}
+summary{cursor:pointer;color:var(--gold);font-size:13px}
+#viewpoint{border-top:1px solid var(--rule);padding-top:12px;line-height:1.6}
+#viewpoint p{margin-bottom:7px}
+.scenes{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:15px 0}
+.scenes button{justify-content:flex-start;gap:11px;padding:10px 12px;text-align:left;border:1px solid #92adb833;border-radius:9px;background:linear-gradient(125deg,#243139,#1e2a30)}
+.scenes button:hover{border-color:#e5b77e88;background:#28353b}
+.scenes svg{width:22px;height:22px;color:#ecc292}#snowstorm svg{color:#c2deef}
+.scenes small{display:block;font-size:11px;color:#b9c8cc;margin-top:2px}
+@media(max-width:390px){.scenes button{gap:7px;font-size:13px;padding:9px 7px}.scenes small{font-size:10px}}
+@media(max-width:980px){.brand span{display:none}nav{gap:16px}footer{gap:14px}.tools{gap:5px}.stamp{gap:10px;min-width:195px}}
+@media(max-width:760px){
+ main{width:100vw}header,footer{padding-inline:12px}header{min-height:60px;gap:9px}
+ h1{font-size:26px}.brand svg{height:31px;width:23px}.brand{gap:7px}
+ nav{gap:14px;font-size:13px}#live{min-height:31px;padding-inline:10px}
+ footer{height:auto;display:grid;gap:7px 0;grid-template-columns:1fr auto;padding-block:13px}
+ .timeline{grid-area:2/1/3/3;gap:12px}
+ #stamp{font-size:25px}.stamp{min-width:auto}.tools{justify-self:end}
+ #cue span{min-width:0;text-align:right;white-space:normal;font-size:12px}
+ #cue svg{display:none}#full{min-width:32px}
+}
+@media(max-width:560px){
+ nav{gap:6px}nav button:not(#live){width:35px}nav button span{display:none}
+ #live{font-size:12px}#stamp{font-size:22px}
+ #date,#place{font-size:10.5px}#cue span{max-width:93px;line-height:1.3}
+ .stamp{gap:8px}.tools{gap:1px}dialog{padding:17px}
+}
+@media(max-width:360px){.brand svg,#cue{display:none}header{padding-inline:8px}}
+@media(max-height:540px) and (orientation:landscape){
+ main{width:min(100vw,177.77svh)}
+ header,footer{position:fixed;z-index:2;left:0;right:0;background:#101416df;padding:6px 12px;transition:opacity .4s;min-height:0;height:auto}
+ header{top:0}footer{bottom:0}
+ body.idle header:not(:focus-within),body.idle footer:not(:focus-within){opacity:0;pointer-events:none}
+}
+#street{cursor:grab;touch-action:none;user-select:none;-webkit-touch-callout:none}
+#street:active{cursor:grabbing}
+body.idle #street:not(:active){cursor:none}
+.rail{position:absolute;bottom:16px;inset-inline:18px;display:flex;align-items:end;justify-content:space-between;pointer-events:none;transition:opacity .35s}
+.capsule,#mix{background:#101619df;border:1px solid #f6e4c437;box-shadow:0 3px 16px #0002;backdrop-filter:blur(12px);pointer-events:auto}
+.capsule{display:flex;align-items:center;border-radius:24px;padding:0 3px}
+.rail button{min-width:38px;min-height:38px;border-radius:50%}
+.rail button:disabled{color:#b8b5aa99;cursor:default}
+.rail button:hover:enabled{color:var(--gold)}
+#center,#adjust{position:relative}
+#center:before,#adjust:before{content:"";position:absolute;left:0;height:15px;border-left:1px solid var(--rule)}
+#adjust svg{width:16px}#adjust[aria-expanded=true] svg{transform:rotate(180deg)}
+#magnification,#mix output{font:500 12px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;text-align:center;min-width:35px}
+#mix{position:absolute;left:0;bottom:calc(100% + 8px);width:min(270px,100%);border-radius:15px;padding:5px 14px 10px}
+#mix label{display:grid;align-items:center;grid-template-columns:42px 1fr 37px;gap:8px;font-size:13px}
+#mix .row{color:var(--gold);border-bottom:1px solid var(--rule);margin-bottom:4px;font:21px Gallery,Georgia,serif}
+#mix output{color:var(--muted);text-align:right}
+#mix input{min-width:0;background:linear-gradient(to right,var(--gold) var(--level),#ffffff33 var(--level)) center / 100% 3px no-repeat}
+#next{margin-right:-10px}
+body.idle .rail:not(:has(:focus-visible,#mix:not([hidden]))){opacity:0}
+body.idle .rail:not(:has(:focus-visible,#mix:not([hidden]))) .capsule{pointer-events:none}
+@media(max-width:760px){.rail{bottom:8px;inset-inline:8px}#mix{padding:2px 12px 5px;bottom:calc(100% + 4px)}#mix .row{margin-bottom:0}#mix input{height:30px}}
+@media(max-height:540px) and (orientation:landscape){#frame:not(:fullscreen) .rail{bottom:62px}}
+@media(max-height:540px) and (min-width:761px) and (orientation:landscape){#frame:not(:fullscreen) .rail{bottom:72px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand">
+<svg viewBox="0 0 32 40" aria-hidden="true"><path d="M1 38h30M4 38V16h6V8h3V3h6v5h3v8h6v22M10 16v22m12-22v22M13 12v21m6-21v21M16 7v31M7 20v13m18-13v13M3 16h8m10 0h8M9 8h14"/></svg>
+<h1>Capitol Park</h1><span>From the David Stott</span>
+</div>
+<nav aria-label="Painting controls">
+<button id="live" aria-pressed="true" title="Return to the current Detroit time">Live</button>
+<button id="tour" aria-label="Watch a day" aria-pressed="false" title="Watch a day in 90 seconds"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17h20M5 21h14M6 14a6 6 0 0 1 12 0M12 2v3M4 6l2 2m14-2-2 2"/></svg><span>Watch a day</span></button>
+<button id="book" aria-label="Daybook" aria-haspopup="dialog" title="Daybook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span>Daybook</span></button>
+</nav>
+</header>
+<figure id="frame">
+<canvas id="street" tabindex="0" aria-description="Drag or use arrow keys to look around. Scroll or pinch to zoom. Tap to pause." aria-label="Capitol Park from the David Stott Building, looking across Griswold Street toward the Farwell"></canvas>
+<div id="load" role="status">Opening the window…</div>
+<div class="rail">
+<div id="audio">
+<div class="capsule">
+<button id="speaker" aria-label="Enable sound" aria-pressed="false" title="Enable sound (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path id="waves" d="m16 10 5 5m0-5-5 5"/></svg></button>
+<button id="adjust" title="Sound settings" aria-label="Sound settings" aria-controls="mix" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
+</div>
+<section id="mix" aria-label="Sound settings" hidden>
+<div class="row"><span id="song" role="status">Sound off</span><button id="next" title="Next piece" aria-label="Next piece" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 10 6-10 6zM18 6v12"/></svg></button></div>
+<label>Music<input type="range" min="0" max="100" id="music"><output for="music" id="musicPct"></output></label>
+<label>City<input type="range" min="0" max="100" id="city"><output for="city" id="cityPct"></output></label>
+</section>
+</div>
+<div class="capsule" role="group" aria-label="Window view">
+<button id="wider" title="Zoom out (−)" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+<span id="magnification">100%</span>
+<button id="closer" title="Zoom in (+)" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+<button id="center" title="Restore the Stott view (0)" aria-label="Reset view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m8 0h4v-4"/><circle cx="12" cy="12" r="3.2"/></svg></button>
+</div>
+</div>
+</figure>
+<footer>
+<div class="stamp"><output id="stamp" for="time" aria-live="off"></output><div><div id="place">Detroit, MI</div><div id="date"></div></div></div>
+<div class="timeline">
+<button id="pause" aria-label="Pause" title="Pause or play"><svg viewBox="0 0 20 20" aria-hidden="true"><path id="toggle" d="M4 3h4v14H4zm8 0h4v14h-4z"/></svg></button>
+<div class="track"><input type="range" id="time" aria-label="Time in Detroit" min="0" max="1439" step="1" value="720"></div>
+</div>
+<div class="tools">
+<button id="cue" aria-haspopup="dialog" title="Explore the daybook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg><span id="phase"></span></button>
+<button class="icon" id="full" aria-label="Full view" title="Full view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+</div>
+</footer>
+</main>
+<dialog id="daybook" aria-labelledby="book-title">
+<div class="row"><span class="eyebrow">Detroit · Michigan</span><button class="icon" id="close" aria-label="Close daybook"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
+<h2 id="book-title">A day in the park</h2>
+<div class="scenes" role="group" aria-label="Weather scenes">
+<button id="quietRain" title="Visit a rainy September evening"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14a4 4 0 0 1-.1-8 6 6 0 0 1 11.5.8A4 4 0 1 1 19 14H5Zm3 3-2 4m7-4-2 4m7-4-2 4"/></svg><span>Quiet rain<small>September dusk</small></span></button>
+<button id="snowstorm" title="Visit a January snowstorm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M9 4l3 3 3-3M9 20l3-3 3 3M3.34 7l17.32 10M3.34 17 20.66 7M4 11l3.6-1.5L7 5.7M17 18.3l-.6-3.8L20 13M4 13l3.6 1.5L7 18.3M17 5.7l-.6 3.8L20 11"/></svg><span>Snowstorm<small>January dusk</small></span></button>
+</div>
+<label class="field">Visit a date<input type="date" id="visit" min="1900-01-01" max="2200-12-31"></label>
+<div id="moments" aria-label="Visit a moment"></div>
+<label class="field">Weather<select id="weather"><option value="auto">Follow the painting</option><option value="clear">Clear</option><option value="rain">Quiet rain</option><option value="snow">Flurries</option><option value="storm">Snowstorm</option></select></label>
+<details><summary>Painting seed</summary>
+<form id="seedForm"><label class="field">Seed<input type="text" id="seed" maxlength="64" required autocomplete="off" spellcheck="false"></label>
+<div class="row"><button type="button" id="restore">My saved seed</button><button id="apply">Use seed</button></div></form>
+<small id="storage"></small></details>
+<div id="viewpoint"><p>Seen from the David Stott, about 58 metres above Capitol Park. Live follows Detroit time. The weather and street life are imagined. Watch a day moves the light through 90 seconds while the street keeps its pace.</p>
+<p>Drag or use the arrow keys to look around. Scroll, pinch or press + and − to zoom. Press 0 to return to the original view. M toggles sound. The arrow beside the speaker adjusts music and city levels.</p>
+<p>Space to pause · L for live · D for day · N for night</p>
+Park lights · Ordinary Hours · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
+</dialog>
+<script type="application/json" id="plates"></script>
+<script type="application/json" id="recordings"></script>
+<script type="module"></script>
+</body></html>
