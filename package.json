@@ -21,6 +21,6 @@
     "film:tour": "node code/tools/review-window.mjs --film --tour"
   },
   "dependencies": {
-    "ordinary-hours": "0.3.0-alpha.7"
+    "ordinary-hours": "1.0.0-rc.1"
   }
 }
