@@ -1,23 +1,25 @@
-import {soundscape,decode} from './sound.js'
+import {parkSoundState,decode} from './sound.js'
+import {createAdaptive,openSoundBank,listeningPanel} from './detroit.js'
 
-export function listen(scene){
+
+export function listen(scene,reveal){
   const $=id=>document.getElementById(id)
-  const btn=$('speaker'),adjust=$('adjust'),mix=$('mix')
+  const btn=$('speaker')
   const key='capitol-park.stott.mix.v1'
-  let saved
-  try{saved=JSON.parse(localStorage.getItem(key))}catch{}
+  let saved={}
+  try{
+    const data=JSON.parse(localStorage.getItem(key))
+    if(data&&typeof data==='object'&&!Array.isArray(data))saved=data
+  }catch{}
+  // A previous music edit also saved the old City default.
+  if(!saved.version&&saved.city===33)delete saved.city
   let ctx,loading,graph,enabled=false,playing=false,failed=false
   let name='',timer,stop,revision=0
-  function panel(show){
-    mix.hidden=!show
-    adjust.setAttribute('aria-expanded',String(show))
-  }
   function display(){
     const label=enabled?'Mute sound':'Enable sound'
     btn.setAttribute('aria-label',label)
     btn.setAttribute('aria-pressed',String(enabled))
     btn.title=label+' (M)'
-    $('waves').setAttribute('d',enabled?'M16 8q4 4 0 8m2-11q7 7 0 14':'m16 10 5 5m0-5-5 5')
     $('next').disabled=!playing
     $('song').textContent=failed?'Audio unavailable':!enabled?'Sound off':name||'Tuning in…'
   }
@@ -30,18 +32,22 @@ export function listen(scene){
       $(id+'Pct').value=pct+'%'
     }
     graph?.levels(values.music/100,values.city/100)
-    return values
   }
-  for(const [id,initial] of [['music',30],['city',33]]){
-    $(id).value=Number.isInteger(saved?.[id])?saved[id]:initial
+  for(const id of ['music','city']){
+    if(Number.isInteger(saved[id])&&saved[id]>=0&&saved[id]<=100)$(id).value=saved[id]
     $(id).oninput=()=>{
-      const values=levels()
-      try{localStorage.setItem(key,JSON.stringify(values))}catch{}
+      saved[id]=$(id).valueAsNumber
+      levels()
+      try{localStorage.setItem(key,JSON.stringify({...saved,version:2}))}catch{}
     }
   }
+  const details=listeningPanel($,()=>graph,'capitol-park.adaptive.v1')
   function tick(){
-    const {frame,admits,moving,turn}=scene()
-    graph.sample(frame,admits,moving,turn)
+    if(!enabled||document.hidden)return
+    const frame=scene()
+    if(!frame.frame)return
+    const state=parkSoundState(frame,details.follow())
+    graph.update(state);details.report(state)
   }
   async function sync(){
     const generation=++revision
@@ -54,36 +60,34 @@ export function listen(scene){
       return
     }
     try{
-      ctx??=new AudioContext()
+      ctx??=new AudioContext({latencyHint:'playback',sampleRate:32000})
       const resume=ctx.resume()
-      loading??=decode(ctx,JSON.parse($('recordings').textContent))
+      loading??=openSoundBank(ctx,JSON.parse($('recordings').textContent),decode)
       const [bank]=await Promise.all([loading,resume])
       if(generation!==revision)return
-      graph??=soundscape(ctx,bank,title=>{name=title;display()})
+      graph??=createAdaptive(ctx,bank,title=>{name=title;display()})
+      details.show()
       levels()
       tick()
       graph.audible(true)
-      playing=true
+      playing=true;reveal()
       timer=setInterval(tick,125)
-    }catch{
+    }catch(err){
+      console.warn(err)
       if(generation!==revision)return
       enabled=false;failed=true;loading=null
       ctx?.suspend().catch(()=>{})
-      panel(true)
+      overlay.panel(true)
     }
     display()
   }
   btn.onclick=()=>{enabled=!enabled;failed=false;sync()}
-  adjust.onclick=()=>panel(mix.hidden)
   $('next').onclick=()=>graph?.next()
-  addEventListener('pointerdown',e=>{if(!$('audio').contains(e.target))panel(false)})
-  $('audio').addEventListener('focusout',e=>{if(e.relatedTarget&&!$('audio').contains(e.relatedTarget))panel(false)})
   addEventListener('keydown',e=>{
-    if(e.key==='Escape'&&!mix.hidden){panel(false);adjust.focus()}
-    if(!e.repeat&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&!$('daybook').open&&e.key.toLowerCase()==='m')btn.click()
+    if(!e.target.matches('select')&&!e.repeat&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&!$('daybook').open&&e.key.toLowerCase()==='m')btn.click()
   })
   document.addEventListener('visibilitychange',sync)
   addEventListener('pagehide',()=>{enabled=false;sync()})
   levels();display()
-  return ()=>({enabled,playing,state:ctx?.state||'idle',name})
+  return ()=>({enabled,playing,state:ctx?.state||'idle',name,sound:graph?.status()})
 }

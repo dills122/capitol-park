@@ -20,9 +20,17 @@ Drag the painting or use arrow keys to look left, right, up and down. Use the sc
 
 ### Sound
 
-Each visit starts muted. Press M or tap the speaker. The small arrow next to it opens separate Music and City sliders, initially 30% and 33%, and a next-piece button. Only the levels are remembered when local storage is available. Audio is decoded on demand and fades out when the tab is hidden. Pausing the view fades away passing vehicles and prevents new rail sounds, leaving music, rain and the steady city audible. M mutes everything.
+Every visit starts muted. Tap the speaker or press **M**. The arrow beside it opens Music (30%), City (20%), the next piece, and a **Listen at…** menu. **Balance the street** trims cars, voices and weather independently. **Follow zoom** brings up detail in the direction of view. **Fixed window** keeps the listener at the center. The painting remembers levels and perspective where storage is available.
 
-The first piece follows the light. Warm Stone and After Eleven then alternate with gaps for just the view and city. The audio clock stays at normal speed in the tour and when scrubbing. The music stays in the room as you turn. Distant tires follow the admitted vehicle routes and a faint group murmur follows the walkers. Air and rain are closer to the window. This is a designed soundscape, with no live recordings from the Stott.
+Older copies saved City at 33% even when you only changed Music. That old value now opens at 20%. Other settings carry over. Select 33% again to keep it.
+
+Try **May · Pigeons over the park**, then **August · Lunch on the square**. Compare the two September rush hours with Music at zero. They share the same clock and route schedule. Try the January scenes for the difference between fresh snow and gusts. Return to **Live Detroit time** in the menu to release the weather override.
+
+With three passersby or fewer, the crowd fades away and you can still hear individual footsteps. A low murmur comes in first as more people arrive. The count follows the walkers and moving vehicles in the frame, tapering at its edges. **Fixed window** uses the full composition. A lone car passes more quietly than a lane of rush-hour traffic. The city can thin out without changing the rain or music.
+
+A car on State passes to the left below the window. On Griswold the two lanes move in opposite directions. The renderer samples the admitted vehicle trips and walkers at their actual positions. The wing cue follows the flock. A quiet offscreen train is an interpretation of the surrounding blocks. The upper stories return three soft reflections. Rain is close to the glass. It leaves a little brightness on the tires as the stone dries.
+
+The original *Warm Stone* and *After Eleven* play alongside six CC0 instrumentals. A sustained change in hour or weather can change the score. A brief shower leaves room for the current piece. Music stays in place during zoom and keeps its own pace through the tour. Pausing stops new pass-bys and gestures, with air, voices and music still audible. Hiding the page fades and suspends playback.
 
 ## Weather scenes
 
@@ -71,11 +79,17 @@ The live tests compare the brightness of cleared sidewalks, untouched snow, both
 
 ### Record the soundscape
 
-The optional `film:sound` script uses ffmpeg with AAC and libx264 to record two 30-second scenes, Quiet Rain with the default mix and Snowstorm with city effects alone. For listening outside the player, Quiet Rain is raised 17 dB and the much quieter effects-only Snowstorm is raised 26 dB. Use `npm run film:sound -- --snow-only` to record just Snowstorm. Set FFMPEG to select the encoder.
+The optional `film:sound` script uses ffmpeg to record Quiet Rain at the default balance and Snowstorm with city effects alone. The offline tests include a silent render and both faders at maximum.
+
+## Shared controls
+
+The header, clock, sound panel and zoom controls come from the Living Painting Kit. `code/kit/overlay.json` pins the shared script and stylesheet. The Stott build inlines the two files. Keep the window emblem and the city mix settings in `code/window.html`.
+
+From the kit checkout, run `node tool/copy-overlay.mjs check /path/to/painting/code/kit` to verify both files. Use `copy` to update them. Keep the sound and overlay pins independent.
 
 ## Change the painting
 
-Edit code/look.js for the lens, code/listen.js for audio controls and code/sound.js for mixing. The build embeds the MP3 files in code/sounds. Edit code/park.js for the seeded schedule and solar timing, code/atmosphere.js for weather and twilight, code/surfaces.js for the coverage masks, code/tools/window-snow.js for snow depth and drifts, and code/flock.js for the birds. Edit code/routes.js for paths and timing and code/walkers.js for the winter and regular cast, code/street-cast.js for the moving geometry and code/street-light.js for its light. Then run `npm run build`. Use `npm run paint` to repaint both backgrounds after changing code/finishes.js or code/paint.js.
+Edit code/look.js for the lens, code/listen.js for audio controls and code/sound.js for mixing. Edit code/detroit.js for music cues, weather response, early reflections and controls. The build packs the selected MP3s in code/sounds and requires no external audio URLs. The unedited Living Painting Kit player is pinned in code/kit/sound.json. From the kit, use `node tool/copy-sound.mjs check /path/to/capitol-park/code/kit` to verify it. Use `copy` to update it. Edit code/park.js for the seeded schedule and solar timing, code/atmosphere.js for weather and twilight, code/surfaces.js for the coverage masks, code/tools/window-snow.js for snow depth and drifts, and code/flock.js for the birds. Edit code/routes.js for paths and timing and code/walkers.js for the winter and regular cast, code/street-cast.js for the moving geometry and code/street-light.js for its light. Then run `npm run build`. Use `npm run paint` to repaint both backgrounds after changing code/finishes.js or code/paint.js.
 
 ### Rebuild the architecture and lighting
 
@@ -92,6 +106,6 @@ The object names in atelier.py are specific to this GLB. If the model changes, c
 
 ## Credits
 
-OpenAI Sound generated two original instrumental pieces, the breeze, rain on the sill and winter wind for this window. The daylight recording was trimmed and joined, and the two tracks were level matched and faded. The window effects were filtered, gain adjusted and crossfaded into loops. The storm softens distant traffic. Rain brings in a separate wet tire hiss along the car routes. A subtle delayed reflection follows the street mix across the square. The street wash, rain, road, terrace and rail layers reuse the original Sound effects from the Library Street project with new spatial mixing and filtering.
+OpenAI Sound made the original instrumentals and ambience for this window. The new recordings are by Joseph Sardin (BigSoundBank) and HoliznaCC0. The [audio ledger](../code/sounds/Sources.json) records CC0 status, source pages, sample edits and SHA-256 hashes. Only the selected tracks and effects ship in Stott.html. These are interpretations of Detroit, recorded elsewhere.
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL. The plan and map extracts are in data. The bundle includes Ordinary Hours under MIT and Cormorant under the SIL Open Font License. Three.js and the Open All Night brushes retain their notices in code/vendor/three/LICENSE and code/LICENSE-open-all-night.txt. The paper and pastel finish is adapted from Library Street. The model builds on the Capitol Park handoff and supplied architectural references.

@@ -93,6 +93,9 @@ try{
     assert.ok(bank.roof>light.roof+32&&bank.brick<light.brick+10,'Snow on brickwork at '+at)
   }
   await painting(original,'auto')
+  // Reading back the snow surfaces can outlast the inactivity timeout.
+  // Move the pointer as a viewer would before opening the controls.
+  await p.mouse.move(412,235)
   for(const [id,kind,key] of [['quietRain','rain','2026-09-18'],['snowstorm','storm','2026-01-16']]){
     await p.locator('#book').click()
     await p.locator('#'+id).click()
@@ -112,7 +115,7 @@ try{
     await p.locator('#visit').fill(date)
     assert.equal(await p.locator('#time').getAttribute('max'),last)
   }
-  await p.locator('summary').click()
+  await p.locator('#daybook summary').click()
   await p.locator('#seed').fill('Woodward')
   await p.locator('#apply').click()
   assert.equal((await read()).seed,'Woodward')

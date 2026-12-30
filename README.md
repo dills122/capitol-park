@@ -8,7 +8,7 @@ A living painting of Detroit, seen from a window high in the David Stott Buildin
 
 [January snowstorm](https://dills122.github.io/capitol-park/?seed=Farwell&at=2026-01-16T22:32:02.139Z&weather=storm) · [September rain](https://dills122.github.io/capitol-park/?seed=Farwell&at=2026-09-19T00:13:54.775Z&weather=rain)
 
-Drag to look around. Press **M** or tap the speaker for sound. Choose **Watch a day** for a 90-second tour or **Live** to return to Detroit time.
+Drag to look around. Press **M** or tap the speaker for sound. Open the arrow beside it for [**Listen at…**](docs/guide.md#sound), with ten moments from first light to after hours. Compare the September rush in dry weather and rain. Choose **Watch a day** for a 90-second tour or **Live** to return to Detroit time.
 
 ## Run locally
 

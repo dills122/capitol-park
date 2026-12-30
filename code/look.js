@@ -112,5 +112,15 @@ export function look(canvas,reduced,tap){
   })
   reset()
   current=target
-  return {step,get view(){return current},jump(x,y,z){set(x,y,z);current=target}}
+  return {step,get view(){return current},
+    get listeningWindow(){
+      const fit=$('fit').getAttribute('aria-pressed')==='true'
+      const ratio=canvas.clientWidth/Math.max(1,canvas.clientHeight)*9/16
+      const w=fit?1:Math.min(1,ratio),h=fit?1:Math.min(1,1/ratio)
+      return {m:current.m,x:across*(1-w),y:down*(1-h),w,h}
+    },
+    get listeningDirection(){
+      const extra=$('fit').getAttribute('aria-pressed')==='true'?0:Math.max(0,1-canvas.clientWidth/(canvas.clientHeight*16/9))
+      return bound(current.x+(across-.5)*3.2*extra)
+    },jump(x,y,z){set(x,y,z);current=target}}
 }

@@ -1,3 +1,4 @@
+import {audition} from './detroit.js'
 import {surfaces,stottCamera} from './surfaces.js'
 import {look} from './look.js'
 import {listen} from './listen.js'
@@ -103,7 +104,7 @@ async function open(){
   let waking=false
   const head=look($('street'),reduced,()=>{if(!waking)toggle()})
   const audioStatus=listen(()=>({frame,admits:mode==='tour'?preview.admits:park.admits,
-    moving:running&&!dialog.open,turn:head.view.x}))
+    moving:running&&!dialog.open,turn:head.listeningDirection,zoom:head.view.zoom,viewport:head.listeningWindow}),reveal)
   const reviewed=params.has('still')||params.has('review')
   const valid=key=>key>=$('visit').min&&key<=$('visit').max
   const request=params.get('at')
@@ -235,6 +236,14 @@ async function open(){
     list(day)
   }
   let sceneWeather=null
+  audition($,(md,sec,sky,event)=>{
+    if(event==='live'){weather='auto';sceneWeather=null;live();return}
+    sceneWeather??=weather;weather=sky
+    const date='2027-'+String(Math.floor(md/100)).padStart(2,'0')+'-'+String(md%100).padStart(2,'0')
+    const day=park.plan(date)
+    const t=event==='birds'?day.moments.find(m=>m.type==='flight').time-7600:day.noon+(sec-43200)*1000
+    visit(t,true)
+  })
   function scene(kind){
     sceneWeather??=weather
     weather=kind
@@ -268,7 +277,7 @@ async function open(){
   document.addEventListener('fullscreenchange',reveal)
   if(!document.fullscreenEnabled)$('full').hidden=true
   addEventListener('keydown',e=>{
-    if(dialog.open||e.altKey||e.metaKey||e.ctrlKey||e.repeat)return
+    if(e.target.matches('select')||dialog.open||e.altKey||e.metaKey||e.ctrlKey||e.repeat)return
     if(e.code==='Space'&&!e.target.matches('button,input')){e.preventDefault();toggle()}
     if(e.key.toLowerCase()==='f')$('fit').click()
     if(e.key.toLowerCase()==='l')live()
