@@ -49,5 +49,8 @@ if(!process.argv.includes('--plates-only')){
     [key,readFileSync('code/sounds/'+s.path).toString('base64')]))
   for(const key of ['stone','eleven','rail'])bank[key]=readFileSync('code/sounds/'+key+'.mp3').toString('base64')
   const font='data:font/woff2;base64,'+readFileSync('code/vendor/cormorant/serif.woff2').toString('base64')
-  writeFileSync('Stott.html',inline(src('window.html').replace('serif.woff2',font).replace('id="recordings">',()=> 'id="recordings">'+JSON.stringify(bank)),await bundle('window'),images)+'\n<!--\n'+credits+'\n-->\n')
+  writeFileSync('Stott.html',inline(src('window.html')
+    .replace('<link rel="stylesheet" href="kit/page/overlay/controls.css">',()=>'<style>'+src('kit/page/overlay/controls.css')+'</style>')
+    .replace('<script src="kit/page/overlay/controls.js"></script>',()=>'<script>'+src('kit/page/overlay/controls.js')+'</script>')
+    .replace('serif.woff2',font).replace('id="recordings">',()=> 'id="recordings">'+JSON.stringify(bank)),await bundle('window'),images)+'\n<!--\n'+credits+'\n-->\n')
 }

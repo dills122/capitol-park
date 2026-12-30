@@ -79,6 +79,12 @@ The live tests compare the brightness of cleared sidewalks, untouched snow, both
 
 The optional `film:sound` script uses ffmpeg to record Quiet Rain at the default balance and Snowstorm with city effects alone. The offline tests include a silent render and both faders at maximum.
 
+## Shared controls
+
+The header, clock, sound panel and zoom controls come from the Living Painting Kit. `code/kit/overlay.json` pins the shared script and stylesheet. The Stott build inlines the two files. Keep the window emblem and the city mix settings in `code/window.html`.
+
+From the kit checkout, run `node tool/copy-overlay.mjs check /path/to/painting/code/kit` to verify both files. Use `copy` to update them. Keep the sound and overlay pins independent.
+
 ## Change the painting
 
 Edit code/look.js for the lens, code/listen.js for audio controls and code/sound.js for mixing. Edit code/detroit.js for music cues, weather response, early reflections and controls. The build packs the selected MP3s in code/sounds and requires no external audio URLs. The unedited Living Painting Kit player is pinned in code/kit/sound.json. From the kit, use `node tool/copy-sound.mjs check /path/to/capitol-park/code/kit` to verify it. Use `copy` to update it. Edit code/park.js for the seeded schedule and solar timing, code/atmosphere.js for weather and twilight, code/surfaces.js for the coverage masks, code/tools/window-snow.js for snow depth and drifts, and code/flock.js for the birds. Edit code/routes.js for paths and timing and code/walkers.js for the winter and regular cast, code/street-cast.js for the moving geometry and code/street-light.js for its light. Then run `npm run build`. Use `npm run paint` to repaint both backgrounds after changing code/finishes.js or code/paint.js.

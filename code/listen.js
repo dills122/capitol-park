@@ -4,22 +4,17 @@ import {createAdaptive,openSoundBank,listeningPanel} from './detroit.js'
 
 export function listen(scene,reveal){
   const $=id=>document.getElementById(id)
-  const btn=$('speaker'),adjust=$('adjust'),mix=$('mix')
+  const btn=$('speaker')
   const key='capitol-park.stott.mix.v1'
   let saved
   try{saved=JSON.parse(localStorage.getItem(key))}catch{}
   let ctx,loading,graph,enabled=false,playing=false,failed=false
   let name='',timer,stop,revision=0
-  function panel(show){
-    mix.hidden=!show
-    adjust.setAttribute('aria-expanded',String(show))
-  }
   function display(){
     const label=enabled?'Mute sound':'Enable sound'
     btn.setAttribute('aria-label',label)
     btn.setAttribute('aria-pressed',String(enabled))
     btn.title=label+' (M)'
-    $('waves').setAttribute('d',enabled?'M16 8q4 4 0 8m2-11q7 7 0 14':'m16 10 5 5m0-5-5 5')
     $('next').disabled=!playing
     $('song').textContent=failed?'Audio unavailable':!enabled?'Sound off':name||'Tuning in…'
   }
@@ -77,17 +72,13 @@ export function listen(scene,reveal){
       if(generation!==revision)return
       enabled=false;failed=true;loading=null
       ctx?.suspend().catch(()=>{})
-      panel(true)
+      overlay.panel(true)
     }
     display()
   }
   btn.onclick=()=>{enabled=!enabled;failed=false;sync()}
-  adjust.onclick=()=>panel(mix.hidden)
   $('next').onclick=()=>graph?.next()
-  addEventListener('pointerdown',e=>{if(!$('audio').contains(e.target))panel(false)})
-  $('audio').addEventListener('focusout',e=>{if(e.relatedTarget&&!$('audio').contains(e.relatedTarget))panel(false)})
   addEventListener('keydown',e=>{
-    if(e.key==='Escape'&&!mix.hidden){panel(false);adjust.focus()}
     if(!e.target.matches('select')&&!e.repeat&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&!$('daybook').open&&e.key.toLowerCase()==='m')btn.click()
   })
   document.addEventListener('visibilitychange',sync)
