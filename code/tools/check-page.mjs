@@ -23,6 +23,8 @@ try{
   const status=()=>page.evaluate(()=>window.statusAt())
   assert.equal((await status()).seed,'Farwell')
   assert.equal(await page.evaluate(()=>window.soundStatus().state),'idle')
+  assert.equal(await page.locator('#city').inputValue(),'20')
+  assert.equal(await page.locator('#music').inputValue(),'30')
   // Catch an empty WebGL surface, including failures after the UI loads.
   const frame=()=>page.locator('canvas').evaluate(canvas=>{
     const gl=canvas.getContext('webgl2')

@@ -20,7 +20,9 @@ Drag the painting or use arrow keys to look left, right, up and down. Use the sc
 
 ### Sound
 
-Every visit starts muted. Tap the speaker or press **M**. The arrow beside it opens Music (30%), City (33%), the next piece, and a **Listen at…** menu. **Balance the street** trims cars, voices and weather independently. **Follow zoom** brings up detail in the direction of view. **Fixed window** keeps the listener at the center. The painting remembers levels and perspective where storage is available.
+Every visit starts muted. Tap the speaker or press **M**. The arrow beside it opens Music (30%), City (20%), the next piece, and a **Listen at…** menu. **Balance the street** trims cars, voices and weather independently. **Follow zoom** brings up detail in the direction of view. **Fixed window** keeps the listener at the center. The painting remembers levels and perspective where storage is available.
+
+Older copies saved City at 33% even when you only changed Music. That old value now opens at 20%. Other settings carry over. Select 33% again to keep it.
 
 Try **May · Pigeons over the park**, then **August · Lunch on the square**. Compare the two September rush hours with Music at zero. They share the same clock and route schedule. Try the January scenes for the difference between fresh snow and gusts. Return to **Live Detroit time** in the menu to release the weather override.
 

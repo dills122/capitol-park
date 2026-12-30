@@ -1,4 +1,5 @@
 import {createPark} from '../park.js'
+import {DEFAULT_STREET_VOLUME} from '../kit/page/sound/adaptive.js'
 import {build} from 'esbuild'
 import {chromium} from 'playwright'
 import {resolve} from 'node:path'
@@ -114,8 +115,8 @@ try{
     assert.equal((await closed)[0],0)
   }
   if(film){
-    if(!process.argv.includes('--snow-only'))await run('rain',.30,.33,30,'Quiet-Rain')
-    await run('storm',0,.33,30,'Snowstorm')
+    if(!process.argv.includes('--snow-only'))await run('rain',.30,DEFAULT_STREET_VOLUME,30,'Quiet-Rain')
+    await run('storm',0,DEFAULT_STREET_VOLUME,30,'Snowstorm')
   }else{
     await run('tour',0,0,3,'Silent')
     await run('tour',1,0,8,'Music')

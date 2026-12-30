@@ -6,8 +6,13 @@ export function listen(scene,reveal){
   const $=id=>document.getElementById(id)
   const btn=$('speaker')
   const key='capitol-park.stott.mix.v1'
-  let saved
-  try{saved=JSON.parse(localStorage.getItem(key))}catch{}
+  let saved={}
+  try{
+    const data=JSON.parse(localStorage.getItem(key))
+    if(data&&typeof data==='object'&&!Array.isArray(data))saved=data
+  }catch{}
+  // A previous music edit also saved the old City default.
+  if(!saved.version&&saved.city===33)delete saved.city
   let ctx,loading,graph,enabled=false,playing=false,failed=false
   let name='',timer,stop,revision=0
   function display(){
@@ -27,13 +32,13 @@ export function listen(scene,reveal){
       $(id+'Pct').value=pct+'%'
     }
     graph?.levels(values.music/100,values.city/100)
-    return values
   }
-  for(const [id,initial] of [['music',30],['city',33]]){
-    $(id).value=Number.isInteger(saved?.[id])?saved[id]:initial
+  for(const id of ['music','city']){
+    if(Number.isInteger(saved[id])&&saved[id]>=0&&saved[id]<=100)$(id).value=saved[id]
     $(id).oninput=()=>{
-      const values=levels()
-      try{localStorage.setItem(key,JSON.stringify(values))}catch{}
+      saved[id]=$(id).valueAsNumber
+      levels()
+      try{localStorage.setItem(key,JSON.stringify({...saved,version:2}))}catch{}
     }
   }
   const details=listeningPanel($,()=>graph,'capitol-park.adaptive.v1')
