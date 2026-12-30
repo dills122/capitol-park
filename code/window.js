@@ -104,7 +104,7 @@ async function open(){
   let waking=false
   const head=look($('street'),reduced,()=>{if(!waking)toggle()})
   const audioStatus=listen(()=>({frame,admits:mode==='tour'?preview.admits:park.admits,
-    moving:running&&!dialog.open,turn:head.listeningDirection,zoom:head.view.zoom}),reveal)
+    moving:running&&!dialog.open,turn:head.listeningDirection,zoom:head.view.zoom,viewport:head.listeningWindow}),reveal)
   const reviewed=params.has('still')||params.has('review')
   const valid=key=>key>=$('visit').min&&key<=$('visit').max
   const request=params.get('at')

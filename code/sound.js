@@ -1,10 +1,30 @@
 import { cast, traffic, routes, vehicleState, walkerState, admitTrip } from './routes.js'
 const clamp = (x) => Math.max(0, Math.min(1, x))
 import { createAdaptive } from './detroit.js'
+import { Matrix3, Vector3 } from 'three'
+import { stottCamera } from './surfaces.js'
+
+// Map the simulated actor back through the same lens and crop as the
+// painting. A walker near the edge enters the mix gradually.
+const camera = stottCamera()
+function windowWeight({ m, x = 0, y = 0, w = 1, h = 1 } = {}) {
+  const inverse = new Matrix3()
+  if (m) inverse.set(...m).invert()
+  const ray = new Vector3()
+  return (p) => {
+    ray.copy(p).setY(1).project(camera)
+    ray.setZ(1).applyMatrix3(inverse)
+    const u = ((1 + ray.x / ray.z) / 2 - x) / w,
+      v = ((1 - ray.y / ray.z) / 2 - y) / h
+    return clamp(Math.min(u, v, 1 - u, 1 - v) * 13)
+  }
+}
 
 // Use the same trip decisions and road curves as the renderer. The
 // three road meters also remain available to the film diagnostics.
-export function street(f, admits, moving, turn) {
+export function street(f, admits, moving, turn, viewport) {
+  const visible = windowWeight(viewport)
+  let walkers = 0
   const lanes = [0, 0, 0],
     centres = [0, 0, 0]
   const day = 1 - f.blue,
@@ -19,9 +39,11 @@ export function street(f, admits, moving, turn) {
     const route = routes[cast[i][0]],
       p = route.point(state.distance)
     const distance = Math.hypot(52.4 - p.x, 58, 60.1 - p.z)
-    const weight = (Math.min(1, Math.min(state.distance, route.length - state.distance) / 5) * 90) / distance
+    const present = visible(p) * clamp(Math.min(state.distance, route.length - state.distance) / 5)
+    walkers += present
+    const weight = (present * 90) / distance
     feet += weight
-    if (moving && weight > 0.86 && Math.abs(state.distance - 19) < 0.78)
+    if (moving && weight > 0.86 && Math.abs(state.distance - 35) < 0.78)
       steps = {
         id: 'walk' + i + '/' + Math.round(state.entry),
         pan: (0.7 * (0.684 * (p.x - 52.4) - 0.729 * (p.z - 60.1))) / distance,
@@ -44,7 +66,9 @@ export function street(f, admits, moving, turn) {
       return Math.max(-0.84, Math.min(0.84, (1.42 * (0.684 * dx - 0.729 * dz)) / Math.hypot(dx, 58, dz)))
     }
     const velocity = road === 'state' ? 6.42 : road === 'north' ? 5.44 : 5.13
-    const peak = road === 'state' ? 19 : 23
+    // The old peaks fell below the bottom edge on Griswold.
+    const peak = road === 'state' ? 30 : 45
+    const inView = visible(point)
     const eta = (peak - state.distance) / (state.sign * velocity)
     const span = state.sign * velocity * 2.5
     motors.push({
@@ -54,7 +78,8 @@ export function street(f, admits, moving, turn) {
       eta,
       x: azimuth(peak - span),
       to: azimuth(peak + span),
-      gain: road === 'state' ? 0.84 : 1,
+      presence: inView * clamp(95 / point.distanceTo(camera.position)),
+      gain: (road === 'state' ? 0.84 : 1) * (0.48 + 0.52 * inView),
     })
     const dx = point.x - 52.4,
       dz = point.z - 60.1
@@ -72,6 +97,7 @@ export function street(f, admits, moving, turn) {
   const { storm = 0, wind = 0, gust = 0.5, rain, snow } = f
   return {
     feet,
+    walkers,
     steps,
     motors,
     tilt: -0.085 * turn,
@@ -103,8 +129,8 @@ export async function decode(ctx, bank) {
   )
 }
 
-export function parkSoundState({ frame: f, admits, moving, turn, zoom }, follow) {
-  const sample = street(f, admits, moving, turn),
+export function parkSoundState({ frame: f, admits, moving, turn, zoom, viewport }, follow) {
+  const sample = street(f, admits, moving, turn, follow ? viewport : undefined),
     { motors, feet, crowdPan, steps } = sample
   const hour = (12 + (f.t - f.day.noon) / 3600000 + 24) % 24
   const events = []
@@ -152,6 +178,7 @@ export function parkSoundState({ frame: f, admits, moving, turn, zoom }, follow)
     wind: f.wind,
     gust: f.gust,
     feet: feet * (1 - 0.6 * f.closing),
+    activity: { walkers: sample.walkers, diners: 0 },
     tables: 0,
     crowdPan,
     cars: motors,

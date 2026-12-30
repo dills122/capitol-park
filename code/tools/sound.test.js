@@ -52,6 +52,27 @@ test('the three road directions match the projected painting, pause and fixed li
     }
   }
   assert.equal(seen.size, 13)
+  const sparse = {
+    frame: { ...frame, seconds: 21 },
+    admits: (type, id) => type === 'walk' && id < 3,
+    moving: true,
+    turn: 0,
+    zoom: 1,
+  }
+  const quiet = parkSoundState(sparse, true)
+  assert(quiet.activity.walkers <= 3)
+  assert.equal(quiet.cars.length, 0)
+  const empty = parkSoundState({ ...sparse, admits: () => false }, true)
+  assert.equal(empty.activity.walkers, 0)
+  assert.equal(empty.feet, 0)
+  const street = { ...sparse, admits: () => true, viewport: { x: 0, y: 0, w: 0.12, h: 1 } }
+  assert(parkSoundState(street, true).activity.walkers < parkSoundState(street, false).activity.walkers)
+  for (let index = 0; index < 13; index++) {
+    const pass = Array.from({ length: 90 }, (_, t) =>
+      state(t, true, true).cars.find((c) => c.id.startsWith(index + '@') && Math.abs(c.eta) < 0.55)
+    ).find(Boolean)
+    assert(pass && pass.presence > 0, 'closest approach belongs in the picture')
+  }
   assert.equal(state(3, false, true).cars.length, 0)
   assert.equal(state(3, true, false).turn, 0)
   assert.equal(state(3, true, false).zoom, 0)

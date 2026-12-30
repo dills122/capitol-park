@@ -24,6 +24,8 @@ Every visit starts muted. Tap the speaker or press **M**. The arrow beside it op
 
 Try **May · Pigeons over the park**, then **August · Lunch on the square**. Compare the two September rush hours with Music at zero. They share the same clock and route schedule. Try the January scenes for the difference between fresh snow and gusts. Return to **Live Detroit time** in the menu to release the weather override.
 
+With three passersby or fewer, the crowd fades away and you can still hear individual footsteps. A low murmur comes in first as more people arrive. The count follows the walkers and moving vehicles in the frame, tapering at its edges. **Fixed window** uses the full composition. A lone car passes more quietly than a lane of rush-hour traffic. The city can thin out without changing the rain or music.
+
 A car on State passes to the left below the window. On Griswold the two lanes move in opposite directions. The renderer samples the admitted vehicle trips and walkers at their actual positions. The wing cue follows the flock. A quiet offscreen train is an interpretation of the surrounding blocks. The upper stories return three soft reflections. Rain is close to the glass. It leaves a little brightness on the tires as the stone dries.
 
 The original *Warm Stone* and *After Eleven* play alongside six CC0 instrumentals. A sustained change in hour or weather can change the score. A brief shower leaves room for the current piece. Music stays in place during zoom and keeps its own pace through the tour. Pausing stops new pass-bys and gestures, with air, voices and music still audible. Hiding the page fades and suspends playback.

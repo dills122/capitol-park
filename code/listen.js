@@ -43,8 +43,10 @@ export function listen(scene,reveal){
   }
   const details=listeningPanel($,()=>graph,'capitol-park.adaptive.v1')
   function tick(){
-    if(!enabled||document.hidden||!scene().frame)return
-    const state=parkSoundState(scene(),details.follow())
+    if(!enabled||document.hidden)return
+    const frame=scene()
+    if(!frame.frame)return
+    const state=parkSoundState(frame,details.follow())
     graph.update(state);details.report(state)
   }
   async function sync(){
