@@ -146,6 +146,25 @@ body.idle canvas:not(:active){cursor:none}
 }
 @media(max-width:355px){#cue{font-size:11px}#stamp{font-size:20px}#live{padding:0 6px}}
 @media(max-height:420px){#mix{padding:2px 12px 5px}#mix input{height:30px}}
+
+#mix,#mixer{width:min(288px,91vw);max-height:calc(100dvh - 140px);overflow:auto;overscroll-behavior:contain}
+#mix .fine label{grid-template-columns:54px minmax(42px,1fr) 40px}
+#listen .fine output{width:40px}
+.fine{border-top:1px solid #e2d4ba34;margin-top:5px;color:#ebe1d0}
+.fine summary{font:13px/34px system-ui;cursor:pointer}
+.fine label{height:32px}
+#trimReset{font:12px system-ui;margin-left:auto;color:#e6c694}
+.listenView{display:flex;align-items:center;justify-content:space-between;gap:4px;border-top:1px solid #e2d4ba34;padding:7px 0 4px}
+#listen .listenView button,.listenView button{display:flex;min-height:29px;height:29px;align-items:center;justify-content:center;padding:0 6px;gap:3px;font:12px system-ui;color:#f4e6d2;border-radius:5px;background:#ffffff0c;white-space:nowrap}
+#listen #focusSound,.listenView #focusSound{color:#e3dbcc;padding:0 8px}
+#listen #focusSound[aria-pressed=true],.listenView #focusSound[aria-pressed=true]{background:#e1be8b23;color:#ffd592}
+#soundScene{color:#d6cabb;font:12px/1.4 system-ui;letter-spacing:.01em;white-space:normal}
+#hearAt{font:13px system-ui;margin-top:5px;padding:7px;width:100%;max-width:100%;color:#f2dcbb;background:#1c2729;border:1px solid #ddc59c42;border-radius:6px}
+#hearAt option{background:#182123}
+#lensControls{display:flex;gap:3px}#listen #lensControls button{min-width:31px}#lensControls button:disabled{opacity:.42}
+#listen #soundScene{display:block;padding-top:3px}
+#stage{touch-action:none}#stage canvas{transform-origin:var(--across,17%) var(--down,62%);transform:scale(var(--lens,1))}
+@media(max-height:440px){#mix,#mixer{max-height:calc(100dvh - 90px)}}
 </style>
 </head>
 <body>
@@ -185,6 +204,7 @@ body.idle canvas:not(:active){cursor:none}
 <div class="row"><span id="song" role="status">Sound off</span><button id="next" title="Next piece" aria-label="Next piece" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 10 6-10 6zM18 6v12"/></svg></button></div>
 <label>Music<input type="range" min="0" max="100" id="music"><output for="music" id="musicPct"></output></label>
 <label>City<input type="range" min="0" max="100" id="city"><output for="city" id="cityPct"></output></label>
+<details class="fine"><summary>Balance the street</summary><label><span>Cars</span><input type="range" min="0" max="150" value="100" id="trafficTrim" aria-label="Cars relative volume"><output id="trafficTrimPct" for="trafficTrim">100%</output></label><label><span>Voices</span><input type="range" min="0" max="150" value="100" id="peopleTrim" aria-label="Voices relative volume"><output id="peopleTrimPct" for="peopleTrim">100%</output></label><label><span>Weather</span><input type="range" min="0" max="150" value="100" id="weatherTrim" aria-label="Weather relative volume"><output id="weatherTrimPct" for="weatherTrim">100%</output></label><button type="button" id="trimReset">Reset balance</button></details><div class="listenView"><button type="button" id="focusSound" title="Toggle camera focus for the sound">Follow zoom</button><span id="soundScene">Sound off</span></div><select aria-label="Visit a time and weather" id="hearAt"><option value="" disabled selected>Listen at…</option></select>
 </section>
 </div>
 <div class="capsule" role="group" aria-label="Window view">

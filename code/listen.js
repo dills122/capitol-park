@@ -1,6 +1,8 @@
-import {soundscape,decode} from './sound.js'
+import {parkSoundState,decode} from './sound.js'
+import {createAdaptive,openSoundBank,listeningPanel} from './detroit.js'
 
-export function listen(scene){
+
+export function listen(scene,reveal){
   const $=id=>document.getElementById(id)
   const btn=$('speaker'),adjust=$('adjust'),mix=$('mix')
   const key='capitol-park.stott.mix.v1'
@@ -39,9 +41,11 @@ export function listen(scene){
       try{localStorage.setItem(key,JSON.stringify(values))}catch{}
     }
   }
+  const details=listeningPanel($,()=>graph,'capitol-park.adaptive.v1')
   function tick(){
-    const {frame,admits,moving,turn}=scene()
-    graph.sample(frame,admits,moving,turn)
+    if(!enabled||document.hidden||!scene().frame)return
+    const state=parkSoundState(scene(),details.follow())
+    graph.update(state);details.report(state)
   }
   async function sync(){
     const generation=++revision
@@ -54,18 +58,20 @@ export function listen(scene){
       return
     }
     try{
-      ctx??=new AudioContext()
+      ctx??=new AudioContext({latencyHint:'playback',sampleRate:32000})
       const resume=ctx.resume()
-      loading??=decode(ctx,JSON.parse($('recordings').textContent))
+      loading??=openSoundBank(ctx,JSON.parse($('recordings').textContent),decode)
       const [bank]=await Promise.all([loading,resume])
       if(generation!==revision)return
-      graph??=soundscape(ctx,bank,title=>{name=title;display()})
+      graph??=createAdaptive(ctx,bank,title=>{name=title;display()})
+      details.show()
       levels()
       tick()
       graph.audible(true)
-      playing=true
+      playing=true;reveal()
       timer=setInterval(tick,125)
-    }catch{
+    }catch(err){
+      console.warn(err)
       if(generation!==revision)return
       enabled=false;failed=true;loading=null
       ctx?.suspend().catch(()=>{})
@@ -80,10 +86,10 @@ export function listen(scene){
   $('audio').addEventListener('focusout',e=>{if(e.relatedTarget&&!$('audio').contains(e.relatedTarget))panel(false)})
   addEventListener('keydown',e=>{
     if(e.key==='Escape'&&!mix.hidden){panel(false);adjust.focus()}
-    if(!e.repeat&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&!$('daybook').open&&e.key.toLowerCase()==='m')btn.click()
+    if(!e.target.matches('select')&&!e.repeat&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&!$('daybook').open&&e.key.toLowerCase()==='m')btn.click()
   })
   document.addEventListener('visibilitychange',sync)
   addEventListener('pagehide',()=>{enabled=false;sync()})
   levels();display()
-  return ()=>({enabled,playing,state:ctx?.state||'idle',name})
+  return ()=>({enabled,playing,state:ctx?.state||'idle',name,sound:graph?.status()})
 }

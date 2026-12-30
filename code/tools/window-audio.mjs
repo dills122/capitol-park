@@ -55,7 +55,7 @@ try{
   async function run(kind,song,city,duration,name){
     const rain=kind!=='tour',origin=kind==='storm'?stormAt:rainAt
     const result=await p.evaluate(async({rain,kind,song,city,duration,origin,film})=>{
-      const rate=44100,ctx=new OfflineAudioContext(2,duration*rate,rate)
+      const rate=film?44100:32000,ctx=new OfflineAudioContext(2,duration*rate,rate)
       const bank=await studio.decode(ctx,JSON.parse(document.querySelector('#recordings').textContent))
       const park=studio.createPark('Farwell'),tour=park.preview(park.plan('2026-08-06'))
       const titles=[],mix=studio.soundscape(ctx,bank,n=>titles.push(n))
@@ -64,7 +64,7 @@ try{
       for(let i=0;i<duration*8;i++){
         const t=i/8
         const frame=rain?park.sample(origin+t*1000,kind):tour.frame(54000+t*1000,'clear')
-        const scene=mix.sample(frame,rain?park.admits:tour.admits,true,window.pose(t,rain)[0],t)
+        const scene=mix.sample(frame,rain?park.admits:tour.admits,true,window.pose(t,rain)[0],t,window.pose(t,rain)[2])
         maxRoad=Math.max(maxRoad,...scene.roads.map(r=>r.gain))
         if(kind==='storm'&&!(scene.sill===0&&scene.rain===0&&scene.breeze>.52))throw Error('Snow mix')
         if(kind==='rain'&&!(scene.sill>.45&&scene.breeze===0))throw Error('Rain mix')
@@ -88,7 +88,7 @@ try{
       return {titles,peak,rms:Math.sqrt(sum/samples.length),diff,maxRoad,bytes:samples.byteLength}
     },{rain,kind,song,city,duration,origin,film})
     console.log(name,result)
-    assert.equal(result.titles[0],rain?'After Eleven':'Warm Stone')
+    assert.equal(result.titles[0],kind==='rain'?'Wetlands':kind==='storm'?'Still Life':'Warm Stone')
     assert.ok(result.peak<.88&&result.maxRoad>0)
     if(song||city)assert.ok(result.diff>0&&result.rms>.0001)
     else assert.equal(result.peak,0)
@@ -98,7 +98,7 @@ try{
     const raw='window/'+name+'.f32'
     writeFileSync(raw,Buffer.concat(audio))
     const fps=24
-    const encoder=spawn(process.env.FFMPEG||'ffmpeg',['-loglevel','error','-y','-f','image2pipe','-framerate',String(fps),'-vcodec','mjpeg','-i','-','-f','f32le','-ac','2','-ar','44100','-i',raw,'-c:a','aac','-b:a','192k','-af','volume='+(kind==='storm'?26:17)+'dB,afade=t=out:st='+(duration-1.5)+':d=1.5','-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-c:v','libx264','-preset','veryfast','-crf','16','-colorspace','bt709','-color_trc','bt709','-color_primaries','bt709','-movflags','+faststart','window/'+name+'.mp4'],{stdio:['pipe','ignore','inherit']})
+    const encoder=spawn(process.env.FFMPEG||'ffmpeg',['-loglevel','error','-y','-f','image2pipe','-framerate',String(fps),'-vcodec','mjpeg','-i','-','-f','f32le','-ac','2','-ar','44100','-i',raw,'-c:a','aac','-b:a','192k','-af','afade=t=out:st='+(duration-1.5)+':d=1.5','-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-c:v','libx264','-preset','veryfast','-crf','16','-colorspace','bt709','-color_trc','bt709','-color_primaries','bt709','-movflags','+faststart','window/'+name+'.mp4'],{stdio:['pipe','ignore','inherit']})
     const closed=once(encoder,'close')
     for(let i=0;i<fps*duration;i++){
       const jpg=await p.evaluate(({t,rain,origin,kind})=>{
@@ -121,7 +121,7 @@ try{
     await run('tour',1,0,8,'Music')
     await run('rain',0,1,15,'City')
     await run('storm',0,1,42,'Winter wind')
-    await run('rain',1,1,90,'Both at maximum including train and interlude')
+    await run('rain',1,1,90,'Both at maximum under steady rain')
   }
   assert.deepEqual(errors,[])
 }finally{await b.close()}

@@ -13,7 +13,7 @@
     "build": "node code/tools/window.mjs",
     "paint": "node code/tools/window.mjs --paint",
     "test": "npm run test:world && npm run test:browser",
-    "test:world": "node --test code/tools/window-park.test.js && esbuild code/tools/window-routes.js --bundle --platform=node --format=esm --alias:three=./code/vendor/three/build/three.module.js --outfile=window/routes-test.mjs && node window/routes-test.mjs --hour",
+    "test:world": "node --test code/tools/window-park.test.js code/tools/sound.test.js && esbuild code/tools/window-routes.js --bundle --platform=node --format=esm --alias:three=./code/vendor/three/build/three.module.js --outfile=window/routes-test.mjs && node window/routes-test.mjs --hour",
     "test:browser": "node code/tools/review-window.mjs && node code/tools/window-stability.mjs && node code/tools/window-live.mjs && node code/tools/window-view.mjs && node code/tools/window-audio.mjs",
     "test:page": "node code/tools/check-page.mjs",
     "film:sound": "node code/tools/window-audio.mjs --film",

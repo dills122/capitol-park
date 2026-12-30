@@ -43,8 +43,11 @@ if(!process.argv.includes('--plates-only')){
   const ordinary=dirname(fileURLToPath(import.meta.resolve('ordinary-hours')))
   const credits=['LICENSE-open-all-night.txt','vendor/three/LICENSE','vendor/cormorant/Cormorant-LICENSE'].map(src)
     .concat(readFileSync(resolve(ordinary,'../LICENSE'),'utf8')).join('\n')
-  const bank=Object.fromEntries(['stone','eleven','city','air','rain','terrace','rail','roll','sill','drift'].map(id=>
-    [id,readFileSync('code/sounds/'+id+'.mp3').toString('base64')]))
+  const ledger=JSON.parse(src('sounds/Sources.json'))
+  const bank=Object.fromEntries(Object.entries(ledger.samples)
+    .filter(([key])=>!['glass0','glass1','tables','stop','start','door'].includes(key)).map(([key,s])=>
+    [key,readFileSync('code/sounds/'+s.path).toString('base64')]))
+  for(const key of ['stone','eleven','rail'])bank[key]=readFileSync('code/sounds/'+key+'.mp3').toString('base64')
   const font='data:font/woff2;base64,'+readFileSync('code/vendor/cormorant/serif.woff2').toString('base64')
   writeFileSync('Stott.html',inline(src('window.html').replace('serif.woff2',font).replace('id="recordings">',()=> 'id="recordings">'+JSON.stringify(bank)),await bundle('window'),images)+'\n<!--\n'+credits+'\n-->\n')
 }
