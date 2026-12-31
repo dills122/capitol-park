@@ -39,11 +39,13 @@ try{
     assert.equal((await status()).weather,weather)
     assert.ok((await frame())!==clear,weather+' did not render')
   }
-  await page.locator('#speaker').click()
+  // The snow and rain screenshots can outlast the overlay on software
+  // WebGL. Focus and activate the real buttons even after the bar fades.
+  await page.locator('#speaker').press('Enter')
   await page.waitForFunction(()=>window.soundStatus().playing)
-  await page.locator('#speaker').click()
+  await page.locator('#speaker').press('Enter')
   await page.waitForFunction(()=>window.soundStatus().state==='suspended')
-  await page.locator('#live').click()
+  await page.locator('#live').press('Enter')
   const live=await status()
   assert.equal(live.mode,'live')
   assert.equal(live.weather,'clear')
